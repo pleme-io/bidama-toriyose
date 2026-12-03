@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "bluefile_b3": "b3:f0d10c5ba35e0e4992b73e3ca51f30e9914914c018df2c439e88dfe8bb546cec",
+  "bluefile_b3": "b3:7c452092d33c46c77a28bde902da9bb84e406bea908d509c03de1d3e71136cb5",
   "manifest": {
     "schema": 1,
     "name": "bidama-toriyose",
@@ -19,7 +19,8 @@
         "inputs": [
           "bidamas",
           "heni"
-        ]
+        ],
+        "stage": "ci"
       }
     },
     "apps": {},

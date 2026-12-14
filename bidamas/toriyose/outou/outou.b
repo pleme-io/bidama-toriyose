@@ -24,7 +24,7 @@ use("eigyou/kyuuji")
 use("hizuke", [:rfc3339_of_ms])
 use("jisho", [:has?])
 use("kansuu", [:apply_when])
-use("kyohi", %i[kind ok ok? refusal refusal_of refused value why])
+use("kyohi", %i[ok ok? refusal refusal_of refused value])
 
 use("moji", %i[camel_case pascal_case starts_with])
 
@@ -56,7 +56,7 @@ errors_of: the GraphQL errors a refused parse, validation or request carries, re
     errors_of(request_error("Must provide an operation.", [])) #=> [{message: "Must provide an operation.", locations: []}]
 """
 def errors_of(result)
-  why(refusal_of(result))
+  second(refusal_of(result))
 end
 
 @doc """
@@ -2251,7 +2251,7 @@ end
 parse: a request's text read as a document with spans, or refused with the syntax error and its location.
 
     ok?(parse("{ hero { id } }")) #=> true
-    kind(refusal_of(parse("{ a "))) #=> :parse_error
+    first(refusal_of(parse("{ a "))) #=> :parse_error
 """
 def parse(text)
   ok(toriyose::danpen::parse(text, {spans: true}))
@@ -2898,10 +2898,10 @@ def http_answer(sc, req, opts?)
   p = http_params(req)
   if not ok?(p)
     r = refusal_of(p)
-    if kind(r) == :unsupported_media_type
-      http_error(415, "UNSUPPORTED_MEDIA_TYPE", why(r))
+    if first(r) == :unsupported_media_type
+      http_error(415, "UNSUPPORTED_MEDIA_TYPE", second(r))
     else
-      http_error(400, "BAD_REQUEST", why(r))
+      http_error(400, "BAD_REQUEST", second(r))
     end
   else
     g = value(p)
@@ -3372,7 +3372,7 @@ test "a teeburu model derives a schema: names cased, types mapped as data, an un
   assert field_texts(d.types[1]) ==
     ["id: ID!", "note: String", "placedAt: DateTime", "customer: Customer"]
   assert kyohi::kinds(d.refusals) == %i[name_clash unknown_type]
-  assert map(why, d.refusals) ==
+  assert map(second, d.refusals) ==
     [
       "Customer.orders is named twice; the later one is left out",
       "Order.total has the type decimal, which has no GraphQL scalar"
@@ -3946,8 +3946,8 @@ test "a valid document has no findings, and a bad one is refused with its locati
   bad = findings(value(parse(join_lines(["{", "  hero { nope } }"]))), sc)
   assert size(bad) == 1
   assert first(bad).locations == [{line: 2, column: 10}]
-  assert kind(refusal_of(validate(value(parse("{ nope }")), sc))) == :invalid
-  assert kind(refusal_of(parse("{ a "))) == :parse_error
+  assert first(refusal_of(validate(value(parse("{ nope }")), sc))) == :invalid
+  assert first(refusal_of(parse("{ a "))) == :parse_error
 end
 
 test "the schema renders as SDL that danpen reads back"

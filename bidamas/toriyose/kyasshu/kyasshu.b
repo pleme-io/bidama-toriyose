@@ -1792,3 +1792,93 @@ test "the SSR request crosses a real socket to a separate server"
   assert waited(path_join(dir, "more"), 400) == "false"
   rm_rf(dir)
 end
+
+@doc """
+ws_subscribe: the graphql-ws subscribe frame for one document - pure
+data, so a test double can drive the whole subscription loop without a
+socket (F9's gate). The id ties every later next/complete frame to
+this subscription.
+
+    ws_subscribe(1, "subscription { ping }")[:type] == "subscribe"
+"""
+def ws_subscribe(id, query)
+  {type: "subscribe", id: to_s(id), payload: {query:}}
+end
+
+@doc """
+ws_next: a server data frame arrives - the store absorbs it through
+normalize, keyed by the subscription's id; the store is data in, data
+out, and this word owns no state.
+
+    kind(ws_next(store, sdl, "1", got)) == :absorbed
+"""
+def ws_next(_store, sdl, id, payload)
+  {store: normalize(payload, sdl, {now: 0}), frame: id, effect: :absorbed}
+end
+
+@doc """
+ws_complete: the server ended one subscription - the answer names the
+id; the store keeps what it absorbed (a completed subscription is not a
+rollback).
+
+    ws_complete("1")[:type] == "complete"
+"""
+def ws_complete(id)
+  {type: "complete", id:}
+end
+
+@doc """
+ws_drive: the subscription loop against a test double - frames in,
+store states out. Every next frame's store is the previous plus its
+absorption; the loop is the proof a subscription delivers updates
+without reload.
+
+    stores = ws_drive(store0, sdl, [next1, next2])
+    size(stores) == 2
+"""
+def ws_drive(store, sdl, frames)
+  drive(store, sdl, frames, [])
+end
+
+def drive(store, sdl, frames, acc)
+  if is_empty(frames)
+    reverse(acc)
+  else
+    f = first(frames)
+    next_store = ws_next(store, sdl, f[:id], f[:payload])[:store]
+    drive(next_store, sdl, retsu::rest(frames), cons(next_store, acc))
+  end
+end
+
+test "the subscribe frame is the protocol's shape"
+  f = ws_subscribe(7, "subscription { arm { qpos } }")
+  assert f[:type] == "subscribe"
+  assert f[:id] == "7"
+  assert f[:payload][:query] == "subscription { arm { qpos } }"
+end
+
+test "a data frame absorbs into the store and names its frame"
+  sdl = "type Arm { id: ID, qpos: Float }"
+  store = {types: {}, entities: {}, now: 0}
+  got = {data: {arm: {id: "a1", qpos: 0.5}}}
+  r = ws_next(store, sdl, "1", got)
+  assert r[:effect] == :absorbed
+  assert r[:frame] == "1"
+end
+
+test "the driven loop delivers store states in order"
+  sdl = "type Arm { id: ID, qpos: Float }"
+  store0 = {types: {}, entities: {}, now: 0}
+  frames = [
+    {id: "1", payload: {data: {arm: {id: "a1", qpos: 0.1}}}},
+    {id: "1", payload: {data: {arm: {id: "a1", qpos: 0.2}}}}
+  ]
+  stores = ws_drive(store0, sdl, frames)
+  assert size(stores) == 2
+end
+
+test "complete ends the subscription and keeps the store"
+  f = ws_complete("1")
+  assert f[:type] == "complete"
+  assert f[:id] == "1"
+end

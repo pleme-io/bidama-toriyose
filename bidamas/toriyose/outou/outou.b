@@ -2395,7 +2395,7 @@ def roots_sdl(sc)
 end
 
 @doc """
-sdl: the schema `sc` written as SDL, the text danpen validates a document against.
+sdl: the GraphQL schema `sc` written as SDL, the GraphQL schema language, the text danpen validates a document against.
 
     contains?(sdl(fixture), "union SearchResult = Human | Droid") #=> true
 """

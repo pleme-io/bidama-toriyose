@@ -424,7 +424,7 @@ toriyose (取り寄せ, fetching on order) — what a frontend asks for and keep
 | `toriyose::outou::implements_text(t)` |  |  |  | implements_text: the `implements` clause SDL writes for the interfaces of the type `t`; empty when it implements none. |
 | `toriyose::outou::type_sdl(sc, t)` |  |  |  | type_sdl: one type of a schema written as its SDL definition. |
 | `toriyose::outou::roots_sdl(sc)` |  |  |  | roots_sdl: the `schema` block of SDL naming each root type the schema has. |
-| `toriyose::outou::sdl(sc)` |  |  |  | sdl: the schema `sc` written as SDL, the text danpen validates a document against. |
+| `toriyose::outou::sdl(sc)` |  |  |  | sdl: the GraphQL schema `sc` written as SDL, the GraphQL schema language, the text danpen validates a document against. |
 | `toriyose::outou::findings(doc, sc)` |  |  |  | findings: every validation error of the document `doc` against the schema `sc`, each with its locations and the rule it breaks; empty for a valid document. |
 | `toriyose::outou::validate(doc, sc)` |  |  |  | validate: the document `doc` accepted when it is valid against the schema `sc`, else refused with all of its findings. |
 | `toriyose::outou::request(sc, text, opts?)` |  |  |  | request: a GraphQL request answered end to end: the text parsed, validated against the schema and executed, a parse or validation failure answered as errors with no data. |

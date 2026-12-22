@@ -1799,7 +1799,7 @@ data, so a test double can drive the whole subscription loop without a
 socket (F9's gate). The id ties every later next/complete frame to
 this subscription.
 
-    ws_subscribe(1, "subscription { ping }")[:type] == "subscribe"
+    ws_subscribe(1, "subscription { ping }")[:type] #=> "subscribe"
 """
 def ws_subscribe(id, query)
   {type: "subscribe", id: to_s(id), payload: {query:}}
@@ -1810,7 +1810,7 @@ ws_next: a server data frame arrives - the store absorbs it through
 normalize, keyed by the subscription's id; the store is data in, data
 out, and this word owns no state.
 
-    kind(ws_next(store, sdl, "1", got)) == :absorbed
+    ws_next({}, "type Arm { id: ID }", "1", {data: {}})[:effect] #=> :absorbed
 """
 def ws_next(_store, sdl, id, payload)
   {store: normalize(payload, sdl, {now: 0}), frame: id, effect: :absorbed}
@@ -1821,7 +1821,7 @@ ws_complete: the server ended one subscription - the answer names the
 id; the store keeps what it absorbed (a completed subscription is not a
 rollback).
 
-    ws_complete("1")[:type] == "complete"
+    ws_complete("1")[:type] #=> "complete"
 """
 def ws_complete(id)
   {type: "complete", id:}
@@ -1833,13 +1833,17 @@ store states out. Every next frame's store is the previous plus its
 absorption; the loop is the proof a subscription delivers updates
 without reload.
 
-    stores = ws_drive(store0, sdl, [next1, next2])
-    size(stores) == 2
+    ws_drive({}, "type Arm { id: ID }", []) #=> []
 """
 def ws_drive(store, sdl, frames)
   drive(store, sdl, frames, [])
 end
 
+@doc """
+drive: ws_drive's loop, each frame's store added to acc, newest first, until no frame is left, then acc in arrival order.
+
+    drive({}, "type Arm { id: ID }", [], []) #=> []
+"""
 def drive(store, sdl, frames, acc)
   if is_empty(frames)
     reverse(acc)

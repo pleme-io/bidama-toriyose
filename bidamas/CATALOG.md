@@ -12,7 +12,7 @@ Computed from each package's files and its `Bluefile.lock`, never claimed; `gen/
 
 | package | docs | tests | reach | heni | conformance | model-eval |
 |---|---|---|---|---|---|---|
-| [`toriyose`](#toriyose) | 435/436 | 71 | — | — | 3/3 | — |
+| [`toriyose`](#toriyose) | 436/436 | 71 | — | — | 3/3 | — |
 
 ## toriyose
 
@@ -308,7 +308,7 @@ toriyose (取り寄せ, fetching on order) — what a frontend asks for and keep
 | `toriyose::kyasshu::ws_next(_store, sdl, id, payload)` |  |  |  | ws_next: a server data frame arrives - the store absorbs it through |
 | `toriyose::kyasshu::ws_complete(id)` |  |  |  | ws_complete: the server ended one subscription - the answer names the |
 | `toriyose::kyasshu::ws_drive(store, sdl, frames)` |  |  |  | ws_drive: the subscription loop against a test double - frames in, |
-| `toriyose::kyasshu::drive(store, sdl, frames, acc)` |  |  |  |  |
+| `toriyose::kyasshu::drive(store, sdl, frames, acc)` |  |  |  | drive: ws_drive's loop, each frame's store added to acc, newest first, until no frame is left, then acc in arrival order. |
 | `toriyose::outou::errors_of(result)` |  |  |  | errors_of: the GraphQL errors a refused parse, validation or request carries, ready to answer as `errors`. |
 | `toriyose::outou::type_ref(text)` |  |  |  | type_ref: a type reference read from its GraphQL text, so a schema can name a type the way SDL writes it. |
 | `toriyose::outou::named(name)` |  |  |  | named: a reference to the type called `name`, with no list or non-null wrapper. |

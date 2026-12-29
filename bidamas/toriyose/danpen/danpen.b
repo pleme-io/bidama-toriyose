@@ -13,6 +13,7 @@ persisted-operation id of that text.
 
 use("deeta", [:get_or])
 use("fairu")
+use("gurafu", [:reach])
 use("jisho", %i[get_any push_at])
 use("kansuu", [:maybe])
 use("kiwari")
@@ -3789,18 +3790,11 @@ reachable names every fragment the names spread, directly or through other fragm
 
     a = first(parse("fragment A on T { ...B }")[:definitions])
     b = first(parse("fragment B on T { c }")[:definitions])
-    reachable({"A" => a, "B" => b}, ["A"], []) #=> ["A", "B"]
+    reachable({"A" => a, "B" => b}, ["A"]) #=> ["A", "B"]
 """
-def reachable(frags, names, seen)
-  fresh = distinct(
-    filter((n) -> not member?(n, seen) and get(frags, n) != nil, names)
-  )
-  if is_empty(fresh)
-    seen
-  else
-    more = retsu::flat_map(fresh, (n) -> spreads_in(get(frags, n)[:selections]))
-    reachable(frags, more, append(seen, fresh))
-  end
+def reachable(frags, names)
+  known = (ns) -> filter((n) -> get(frags, n) != nil, ns)
+  reach(known(names), (n) -> known(spreads_in(get(frags, n)[:selections])))
 end
 
 @doc """
@@ -3810,7 +3804,7 @@ cyclic? is true when the fragment `name` spreads itself, directly or through oth
     cyclic?({"A" => a}, "A") #=> true
 """
 def cyclic?(frags, name)
-  member?(name, reachable(frags, spreads_in(get(frags, name)[:selections]), []))
+  member?(name, reachable(frags, spreads_in(get(frags, name)[:selections])))
 end
 
 @doc """
@@ -4265,8 +4259,7 @@ def executable_problems(s, doc)
   )
   used = reachable(
     frags,
-    retsu::flat_map(ops, (o) -> spreads_in(o[:selections])),
-    []
+    retsu::flat_map(ops, (o) -> spreads_in(o[:selections]))
   )
   unused = map(
     fn(f)
@@ -4523,8 +4516,7 @@ def compose(first, second)
   frags = reduce((m, f) -> assoc(m, f[:name], f), {}, reverse(pool))
   names = reachable(
     frags,
-    retsu::flat_map(ops, (o) -> spreads_in(o[:selections])),
-    []
+    retsu::flat_map(ops, (o) -> spreads_in(o[:selections]))
   )
   wanted = distinct(retsu::flat_map(ops, (o) -> spreads_in(o[:selections])))
   missing = filter(

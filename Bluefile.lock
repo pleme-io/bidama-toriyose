@@ -1,13 +1,18 @@
 {
   "schema": 1,
-  "bluefile_b3": "b3:7c452092d33c46c77a28bde902da9bb84e406bea908d509c03de1d3e71136cb5",
+  "bluefile_b3": "b3:b2d15d3e6c6a795856faae9abc80e50f331a03e067f3be4ad6b00215fca78a48",
   "manifest": {
     "schema": 1,
     "name": "bidama-toriyose",
     "version": "0.1.0",
     "needs": {},
     "when": "anytime",
-    "sources": {},
+    "sources": {
+      "bidama-gurafu": {
+        "url": "github:pleme-io/bidama-gurafu",
+        "dir": "bidamas"
+      }
+    },
     "packages": [
       "bidamas"
     ],
@@ -36,5 +41,12 @@
       }
     }
   },
-  "sources": {}
+  "sources": {
+    "bidama-gurafu": {
+      "url": "github:pleme-io/bidama-gurafu",
+      "rev": "cb60fcef53dea7a9e68c9163656085fc998d816c",
+      "narHash": "sha256-GiH7TseUyXWNUpjNFtjsBtGdSwhIeq1zOBKGGdVqWYs=",
+      "storePath": "/nix/store/6q0lnlym81nbvmigz5gify71bm9h3l66-source"
+    }
+  }
 }

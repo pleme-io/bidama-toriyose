@@ -1,6 +1,9 @@
 # waive B0085: rendering debt recorded 2026-11-13: no test of this generator declared kind: :rendering feeds its output to the output's reader yet
 use("toriyose/kyasshu", [:schema])
 
+@doc """
+sdl: The schema that the keys are drawn from.
+"""
 sdl = read_file(
   path_join(
     getenv("GEN_ROOT", "."),
